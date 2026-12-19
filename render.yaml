@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: estore-spring-boot
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/categories
+    envVars:
+      - key: H2_CONSOLE_ENABLED
+        value: "false"
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=75.0"
