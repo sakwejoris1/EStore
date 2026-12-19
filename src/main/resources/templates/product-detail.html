@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${product.name})}"></head>
+
+<body>
+<div th:replace="~{fragments/layout :: header('products')}"></div>
+
+<!-- Breadcrumb Start -->
+<div class="breadcrumb-wrap">
+    <div class="container-fluid">
+        <ul class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/products}">Products</a></li>
+            <li class="breadcrumb-item" th:if="${product.category != null}">
+                <a th:href="@{/products(category=${product.category.slug})}" th:text="${product.category.name}">Category</a>
+            </li>
+            <li class="breadcrumb-item active" th:text="${product.name}">Product Detail</li>
+        </ul>
+    </div>
+</div>
+<!-- Breadcrumb End -->
+
+<!-- Product Detail Start -->
+<div class="product-detail">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="product-detail-top">
+                    <div class="row align-items-center">
+                        <div class="col-md-5">
+                            <div class="product-slider-single normal-slider">
+                                <img th:src="${product.imageUrl}" th:alt="${product.name}">
+                            </div>
+                        </div>
+                        <div class="col-md-7">
+                            <div class="product-content">
+                                <div class="title">
+                                    <h2 th:text="${product.name}">Product Name</h2>
+                                </div>
+                                <div class="ratting mb-2">
+                                    <i th:each="star : ${#numbers.sequence(1, 5)}"
+                                       th:class="${star <= product.rating} ? 'fa fa-star' : 'far fa-star'"></i>
+                                    <span class="text-muted ml-2" th:text="'(' + ${#lists.size(productReviews)} + ' review(s))'">(0)</span>
+                                </div>
+                                <div class="price">
+                                    <h4>Price:</h4>
+                                    <p>
+                                        $<span th:text="${#numbers.formatDecimal(product.price, 1, 2)}">99.00</span>
+                                        <span th:if="${product.oldPrice != null}"
+                                              th:text="'$' + ${#numbers.formatDecimal(product.oldPrice, 1, 2)}">$129.00</span>
+                                    </p>
+                                </div>
+                                <p th:text="${product.description}">Product description.</p>
+                                <p class="text-muted">
+                                    <strong>Brand:</strong> <span th:text="${product.brand != null ? product.brand.name : 'EStore'}">Brand</span>
+                                    &nbsp;|&nbsp;
+                                    <strong>Availability:</strong>
+                                    <span th:if="${product.stock > 0}" class="text-success" th:text="${product.stock} + ' in stock'">In Stock</span>
+                                    <span th:if="${product.stock <= 0}" class="text-danger">Out of stock</span>
+                                </p>
+
+                                <form th:action="@{/cart/add}" method="post" th:if="${product.stock > 0}">
+                                    <input type="hidden" name="productId" th:value="${product.id}">
+                                    <input type="hidden" name="redirect" th:value="'/products/' + ${product.slug}">
+                                    <div class="quantity">
+                                        <h4>Quantity:</h4>
+                                        <div class="qty">
+                                            <button type="button" class="btn-minus"><i class="fa fa-minus"></i></button>
+                                            <input type="text" name="quantity" value="1">
+                                            <button type="button" class="btn-plus"><i class="fa fa-plus"></i></button>
+                                        </div>
+                                    </div>
+                                    <div class="action mt-3">
+                                        <button type="submit" class="btn"><i class="fa fa-shopping-cart"></i> Add to Cart</button>
+                                        <button type="submit" name="buyNow" value="true" class="btn"><i class="fa fa-shopping-bag"></i> Buy Now</button>
+                                    </div>
+                                </form>
+
+                                <form th:action="@{/wishlist/toggle}" method="post" class="mt-2">
+                                    <input type="hidden" name="productId" th:value="${product.id}">
+                                    <input type="hidden" name="redirect" th:value="'/products/' + ${product.slug}">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fa fa-heart"></i> Add / Remove Wishlist</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row product-detail-bottom">
+                    <div class="col-lg-12">
+                        <ul class="nav nav-pills nav-justified">
+                            <li class="nav-item">
+                                <a class="nav-link active" data-toggle="pill" href="#description">Description</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-toggle="pill" href="#reviews" th:text="'Reviews (' + ${#lists.size(productReviews)} + ')'">Reviews</a>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content">
+                            <div id="description" class="container tab-pane active">
+                                <h4>Product Description</h4>
+                                <p th:text="${product.description}">Detailed description.</p>
+                                <div th:if="${!#lists.isEmpty(product.tagList)}" class="mt-3">
+                                    <strong>Tags:</strong>
+                                    <a th:each="t : ${product.tagList}" th:href="@{/products(tag=${t})}"
+                                       class="badge badge-light border mr-1 p-2" th:text="${t}">tag</a>
+                                </div>
+                            </div>
+                            <div id="reviews" class="container tab-pane fade">
+                                <div class="reviews-submitted" th:each="r : ${productReviews}">
+                                    <div class="reviewer">
+                                        <span th:text="${r.customerName}">Reviewer</span>
+                                        - <span th:text="${#temporals.format(r.createdAt, 'MMM dd, yyyy')}">Date</span>
+                                    </div>
+                                    <div class="ratting">
+                                        <i th:each="star : ${#numbers.sequence(1, 5)}"
+                                           th:class="${star <= r.rating} ? 'fa fa-star' : 'far fa-star'"></i>
+                                    </div>
+                                    <p th:text="${r.comment}">Comment</p>
+                                </div>
+                                <p th:if="${#lists.isEmpty(productReviews)}" class="text-muted">No reviews yet. Be the first to review this product!</p>
+
+                                <form class="reviews-submit mt-4" th:action="@{/products/{slug}/reviews(slug=${product.slug})}" method="post">
+                                    <h4>Give your Review:</h4>
+                                    <div class="row form">
+                                        <div class="col-sm-4 mb-3">
+                                            <input type="text" name="customerName" placeholder="Your Name" required>
+                                        </div>
+                                        <div class="col-sm-4 mb-3">
+                                            <input type="text" name="profession" placeholder="Role / Title (optional)">
+                                        </div>
+                                        <div class="col-sm-4 mb-3">
+                                            <select name="rating" class="form-control" style="height: 35px;">
+                                                <option value="5">5 Stars - Excellent</option>
+                                                <option value="4">4 Stars - Very Good</option>
+                                                <option value="3">3 Stars - Good</option>
+                                                <option value="2">2 Stars - Fair</option>
+                                                <option value="1">1 Star - Poor</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-sm-12">
+                                            <textarea name="comment" placeholder="Write your review..." required></textarea>
+                                        </div>
+                                        <div class="col-sm-12">
+                                            <button type="submit">Submit Review</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product" th:if="${!#lists.isEmpty(relatedProducts)}">
+                    <div class="section-header">
+                        <h1>Related Products</h1>
+                    </div>
+                    <div class="row align-items-center product-slider product-slider-3">
+                        <div class="col-lg-4" th:each="rp : ${relatedProducts}">
+                            <div th:replace="~{fragments/layout :: productCard(${rp}, '/products/' + ${product.slug})}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Side Bar Start -->
+            <div class="col-lg-4 sidebar">
+                <div class="sidebar-widget category">
+                    <h2 class="title">Category</h2>
+                    <nav class="navbar bg-light">
+                        <ul class="navbar-nav">
+                            <li class="nav-item" th:each="cc : ${categoriesWithCounts}">
+                                <a class="nav-link" th:href="@{/products(category=${cc.category.slug})}">
+                                    <i class="fa" th:classappend="${cc.category.iconClass}"></i>
+                                    <span th:text="${cc.category.name}">Category</span>
+                                    <span class="float-right text-muted" th:text="'(' + ${cc.count} + ')'">(0)</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+
+                <div class="sidebar-widget brands">
+                    <h2 class="title">Our Brands</h2>
+                    <ul>
+                        <li th:each="bc : ${brandsWithCounts}">
+                            <a th:href="@{/products(brand=${bc.brand.slug})}" th:text="${bc.brand.name}">Brand</a>
+                            <span th:text="'(' + ${bc.count} + ')'">(0)</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-widget tag">
+                    <h2 class="title">Tags Cloud</h2>
+                    <a th:each="t : ${tags}" th:href="@{/products(tag=${t})}" th:text="${t}">tag</a>
+                </div>
+            </div>
+            <!-- Side Bar End -->
+        </div>
+    </div>
+</div>
+<!-- Product Detail End -->
+
+<div th:replace="~{fragments/layout :: brands(${brands})}"></div>
+<div th:replace="~{fragments/layout :: footer}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

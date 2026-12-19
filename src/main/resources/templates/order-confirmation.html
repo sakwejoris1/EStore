@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Order Confirmation')}"></head>
+
+<body>
+<div th:replace="~{fragments/layout :: header('checkout')}"></div>
+
+<!-- Breadcrumb Start -->
+<div class="breadcrumb-wrap">
+    <div class="container-fluid">
+        <ul class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+            <li class="breadcrumb-item active">Order Confirmation</li>
+        </ul>
+    </div>
+</div>
+<!-- Breadcrumb End -->
+
+<div class="checkout">
+    <div class="container-fluid">
+        <div class="checkout-inner">
+            <div class="text-center mb-4">
+                <i class="fa fa-check-circle fa-4x text-success mb-3"></i>
+                <h2>Thank you for your order!</h2>
+                <p class="lead">
+                    Order Number: <strong th:text="${order.orderNumber}">EST-2026-1001</strong>
+                    &nbsp;|&nbsp;
+                    Status: <span class="badge badge-success" th:text="${order.status}">CONFIRMED</span>
+                </p>
+                <p class="text-muted">
+                    Placed on <span th:text="${#temporals.format(order.createdAt, 'MMM dd, yyyy HH:mm')}">Date</span>
+                    via <strong th:text="${order.paymentMethod.displayName}">Payment</strong>
+                </p>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h4>Billing Details</h4>
+                    <p>
+                        <strong th:text="${order.billingFirstName + ' ' + order.billingLastName}">Name</strong><br>
+                        <span th:text="${order.billingAddress}">Address</span><br>
+                        <span th:text="${order.billingCity + ', ' + order.billingState + ' ' + order.billingZipCode}">City</span><br>
+                        <span th:text="${order.billingCountry}">Country</span><br>
+                        <span th:text="${order.billingEmail + ' | ' + order.billingPhone}">Contact</span>
+                    </p>
+                </div>
+                <div class="col-md-6" th:if="${order.shipToDifferentAddress}">
+                    <h4>Shipping Details</h4>
+                    <p>
+                        <strong th:text="${order.shippingFirstName + ' ' + order.shippingLastName}">Name</strong><br>
+                        <span th:text="${order.shippingAddress}">Address</span><br>
+                        <span th:text="${order.shippingCity + ', ' + order.shippingState + ' ' + order.shippingZipCode}">City</span><br>
+                        <span th:text="${order.shippingCountry}">Country</span><br>
+                        <span th:text="${order.shippingEmail + ' | ' + order.shippingPhone}">Contact</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead class="thead-dark">
+                    <tr>
+                        <th>Product</th>
+                        <th>Unit Price</th>
+                        <th>Quantity</th>
+                        <th>Total</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${order.items}">
+                        <td th:text="${item.productName}">Product</td>
+                        <td th:text="'$' + ${#numbers.formatDecimal(item.unitPrice, 1, 2)}">$99.00</td>
+                        <td th:text="${item.quantity}">1</td>
+                        <td th:text="'$' + ${#numbers.formatDecimal(item.lineTotal, 1, 2)}">$99.00</td>
+                    </tr>
+                    </tbody>
+                    <tfoot>
+                    <tr>
+                        <th colspan="3" class="text-right">Sub Total</th>
+                        <td th:text="'$' + ${#numbers.formatDecimal(order.subtotal, 1, 2)}">$99.00</td>
+                    </tr>
+                    <tr th:if="${order.discountAmount.signum() > 0}" class="text-success">
+                        <th colspan="3" class="text-right" th:text="'Discount (' + ${order.couponCode} + ')'">Discount</th>
+                        <td th:text="'-$' + ${#numbers.formatDecimal(order.discountAmount, 1, 2)}">-$0.00</td>
+                    </tr>
+                    <tr>
+                        <th colspan="3" class="text-right">Shipping</th>
+                        <td th:text="${order.shippingCost.signum() == 0} ? 'FREE' : '$' + ${#numbers.formatDecimal(order.shippingCost, 1, 2)}">$10.00</td>
+                    </tr>
+                    <tr>
+                        <th colspan="3" class="text-right">Grand Total</th>
+                        <th>$<span th:text="${#numbers.formatDecimal(order.grandTotal, 1, 2)}">109.00</span></th>
+                    </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="text-center mt-4">
+                <a th:href="@{/products}" class="btn mr-2">Continue Shopping</a>
+                <a th:href="@{/account}" th:if="${currentUser != null}" class="btn btn-outline-secondary">View Order History</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

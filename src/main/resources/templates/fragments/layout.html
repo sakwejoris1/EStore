@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(pageTitle)">
+    <meta charset="utf-8">
+    <title th:text="${pageTitle} + ' | E Store'">E Store - Spring Boot eCommerce</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="E Store Spring Boot eCommerce" name="keywords">
+    <meta content="Modern Spring Boot eCommerce storefront" name="description">
+
+    <!-- Favicon -->
+    <link th:href="@{/img/logo.png}" rel="icon">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400|Source+Code+Pro:700,900&display=swap" rel="stylesheet">
+
+    <!-- CSS Libraries -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link th:href="@{/lib/slick/slick.css}" rel="stylesheet">
+    <link th:href="@{/lib/slick/slick-theme.css}" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <style>
+        .product-action form { display: inline-block; margin: 0; }
+        .product-action form button {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border: none;
+            font-size: 16px;
+            text-align: center;
+            color: #ffffff;
+            background: #FF6F61;
+            transition: all .3s;
+            margin-right: 5px;
+            cursor: pointer;
+        }
+        .product-action form button:hover {
+            color: #FF6F61;
+            background: #ffffff;
+        }
+        .product-price form { display: inline-block; float: right; margin: 0; }
+        .product-price form .btn { color: #ffffff; }
+        .product-price form .btn:hover { color: #FF6F61; background: #ffffff; }
+        .brand-item img { max-height: 60px; margin: 0 auto; }
+        .btn-icon-link { border: none; background: transparent; padding: 0; cursor: pointer; }
+        .estore-alerts { margin-top: 15px; }
+        .product-item .product-title a {
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    </style>
+</head>
+<body>
+
+<div th:fragment="header(activePage)">
+    <!-- Top bar Start -->
+    <div class="top-bar">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-sm-6">
+                    <i class="fa fa-envelope"></i>
+                    support@estore.com
+                </div>
+                <div class="col-sm-6">
+                    <i class="fa fa-phone-alt"></i>
+                    +012-345-6789
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Top bar End -->
+
+    <!-- Nav Bar Start -->
+    <div class="nav">
+        <div class="container-fluid">
+            <nav class="navbar navbar-expand-md bg-dark navbar-dark">
+                <a th:href="@{/}" class="navbar-brand">MENU</a>
+                <button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#navbarCollapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse justify-content-between" id="navbarCollapse">
+                    <div class="navbar-nav mr-auto">
+                        <a th:href="@{/}" class="nav-item nav-link" th:classappend="${activePage == 'home'} ? 'active'">Home</a>
+                        <a th:href="@{/products}" class="nav-item nav-link" th:classappend="${activePage == 'products'} ? 'active'">Products</a>
+                        <a th:href="@{/cart}" class="nav-item nav-link" th:classappend="${activePage == 'cart'} ? 'active'">Product Cart</a>
+                        <a th:href="@{/checkout}" class="nav-item nav-link" th:classappend="${activePage == 'checkout'} ? 'active'">Checkout</a>
+                        <a th:href="@{/contact}" class="nav-item nav-link" th:classappend="${activePage == 'contact'} ? 'active'">Contact Us</a>
+                    </div>
+                    <div class="navbar-nav ml-auto">
+                        <div class="nav-item dropdown" th:if="${currentUser == null}">
+                            <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown">User Account</a>
+                            <div class="dropdown-menu dropdown-menu-right">
+                                <a th:href="@{/login}" class="dropdown-item">Login</a>
+                                <a th:href="@{/register}" class="dropdown-item">Register</a>
+                            </div>
+                        </div>
+                        <div class="nav-item dropdown" th:if="${currentUser != null}">
+                            <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown">
+                                <i class="fa fa-user-circle mr-1"></i>
+                                <span th:text="${currentUser.firstName}">User</span>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right">
+                                <a th:href="@{/account}" class="dropdown-item">My Account</a>
+                                <a th:href="@{/wishlist}" class="dropdown-item">Wishlist</a>
+                                <div class="dropdown-divider"></div>
+                                <form th:action="@{/logout}" method="post" class="m-0">
+                                    <button type="submit" class="dropdown-item">Logout</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </div>
+    <!-- Nav Bar End -->
+
+    <!-- Bottom Bar Start -->
+    <div class="bottom-bar">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-md-3">
+                    <div class="logo">
+                        <a th:href="@{/}">
+                            <img th:src="@{/img/logo.png}" alt="Logo">
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <form class="search" th:action="@{/products}" method="get">
+                        <input type="text" name="q" placeholder="Search products..." th:value="${query}">
+                        <button type="submit" aria-label="Search"><i class="fa fa-search"></i></button>
+                    </form>
+                </div>
+                <div class="col-md-3">
+                    <div class="user">
+                        <a th:href="@{/wishlist}" class="btn wishlist">
+                            <i class="fa fa-heart"></i>
+                            <span th:text="'(' + ${wishlistCount} + ')'">(0)</span>
+                        </a>
+                        <a th:href="@{/cart}" class="btn cart">
+                            <i class="fa fa-shopping-cart"></i>
+                            <span th:text="'(' + ${cartCount} + ')'">(0)</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Bottom Bar End -->
+
+    <!-- Flash Alerts -->
+    <div class="container-fluid estore-alerts" th:if="${successMessage != null or errorMessage != null or infoMessage != null}">
+        <div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${successMessage != null}">
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        </div>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert" th:if="${errorMessage != null}">
+            <span th:text="${errorMessage}"></span>
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        </div>
+        <div class="alert alert-info alert-dismissible fade show" role="alert" th:if="${infoMessage != null}">
+            <span th:text="${infoMessage}"></span>
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        </div>
+    </div>
+</div>
+
+<!-- Reusable Product Card -->
+<div th:fragment="productCard(product, redirectPath)" class="product-item">
+    <div class="product-title">
+        <a th:href="@{/products/{slug}(slug=${product.slug})}" th:text="${product.name}">Product Name</a>
+        <div class="ratting">
+            <i th:each="star : ${#numbers.sequence(1, 5)}"
+               th:class="${star <= product.rating} ? 'fa fa-star' : 'far fa-star'"></i>
+        </div>
+    </div>
+    <div class="product-image">
+        <a th:href="@{/products/{slug}(slug=${product.slug})}">
+            <img th:src="${product.imageUrl}" th:alt="${product.name}">
+        </a>
+        <div class="product-action">
+            <form th:action="@{/cart/add}" method="post">
+                <input type="hidden" name="productId" th:value="${product.id}">
+                <input type="hidden" name="quantity" value="1">
+                <input type="hidden" name="redirect" th:value="${redirectPath}">
+                <button type="submit" title="Add to Cart"><i class="fa fa-cart-plus"></i></button>
+            </form>
+            <form th:action="@{/wishlist/toggle}" method="post">
+                <input type="hidden" name="productId" th:value="${product.id}">
+                <input type="hidden" name="redirect" th:value="${redirectPath}">
+                <button type="submit" title="Toggle Wishlist"><i class="fa fa-heart"></i></button>
+            </form>
+            <a th:href="@{/products/{slug}(slug=${product.slug})}" title="View Details"><i class="fa fa-search"></i></a>
+        </div>
+    </div>
+    <div class="product-price">
+        <h3><span>$</span><span th:text="${#numbers.formatDecimal(product.price, 1, 2)}">99.00</span></h3>
+        <form th:action="@{/cart/add}" method="post">
+            <input type="hidden" name="productId" th:value="${product.id}">
+            <input type="hidden" name="quantity" value="1">
+            <input type="hidden" name="buyNow" value="true">
+            <button type="submit" class="btn"><i class="fa fa-shopping-cart"></i>Buy Now</button>
+        </form>
+    </div>
+</div>
+
+<!-- Brand Slider Fragment -->
+<div th:fragment="brands(brands)" class="brand">
+    <div class="container-fluid">
+        <div class="brand-slider">
+            <div class="brand-item" th:each="b : ${brands}">
+                <a th:href="@{/products(brand=${b.slug})}">
+                    <img th:src="${b.logoUrl}" th:alt="${b.name}">
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer Fragment -->
+<div th:fragment="footer">
+    <!-- Footer Start -->
+    <div class="footer">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-lg-3 col-md-6">
+                    <div class="footer-widget">
+                        <h2>Get in Touch</h2>
+                        <div class="contact-info">
+                            <p><i class="fa fa-map-marker"></i>123 E Store, Los Angeles, USA</p>
+                            <p><i class="fa fa-envelope"></i>support@estore.com</p>
+                            <p><i class="fa fa-phone"></i>+123-456-7890</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <div class="footer-widget">
+                        <h2>Follow Us</h2>
+                        <div class="contact-info">
+                            <div class="social">
+                                <a th:href="@{/contact}"><i class="fab fa-twitter"></i></a>
+                                <a th:href="@{/contact}"><i class="fab fa-facebook-f"></i></a>
+                                <a th:href="@{/contact}"><i class="fab fa-linkedin-in"></i></a>
+                                <a th:href="@{/contact}"><i class="fab fa-instagram"></i></a>
+                                <a th:href="@{/contact}"><i class="fab fa-youtube"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <div class="footer-widget">
+                        <h2>Store Links</h2>
+                        <ul>
+                            <li><a th:href="@{/products}">All Products</a></li>
+                            <li><a th:href="@{/wishlist}">Wishlist</a></li>
+                            <li><a th:href="@{/contact}">Contact Us</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <div class="footer-widget">
+                        <h2>Purchase Info</h2>
+                        <ul>
+                            <li><a th:href="@{/cart}">Shopping Cart</a></li>
+                            <li><a th:href="@{/checkout}">Checkout</a></li>
+                            <li><a th:href="@{/account}">My Account</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row payment align-items-center">
+                <div class="col-md-6">
+                    <div class="payment-method">
+                        <h2>We Accept:</h2>
+                        <img th:src="@{/img/payment-method.png}" alt="Payment Method" />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="payment-security">
+                        <h2>Secured By:</h2>
+                        <img th:src="@{/img/godaddy.svg}" alt="Payment Security" />
+                        <img th:src="@{/img/norton.svg}" alt="Payment Security" />
+                        <img th:src="@{/img/ssl.svg}" alt="Payment Security" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Footer End -->
+
+    <!-- Footer Bottom Start -->
+    <div class="footer-bottom">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 copyright">
+                    <p>Copyright &copy; <a th:href="@{/}">E Store</a>. All Rights Reserved</p>
+                </div>
+
+                <div class="col-md-6 template-by">
+                    <!--/*** The author’s attribution link must remain intact in the template. ***/-->
+                    <!--/*** If you wish to remove this credit link, please purchase the Pro Version . ***/-->
+                    <p>Designed By <a href="https://htmlcodex.com">HTML Codex</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Footer Bottom End -->
+
+    <!-- Back to Top -->
+    <a href="#" class="back-to-top"><i class="fa fa-chevron-up"></i></a>
+</div>
+
+<th:block th:fragment="scripts">
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/lib/easing/easing.min.js}"></script>
+    <script th:src="@{/lib/slick/slick.min.js}"></script>
+
+    <!-- Template Javascript -->
+    <script th:src="@{/js/main.js}"></script>
+</th:block>
+
+</body>
+</html>

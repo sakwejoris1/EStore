@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Wishlist')}"></head>
+
+<body>
+<div th:replace="~{fragments/layout :: header('wishlist')}"></div>
+
+<!-- Breadcrumb Start -->
+<div class="breadcrumb-wrap">
+    <div class="container-fluid">
+        <ul class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/products}">Products</a></li>
+            <li class="breadcrumb-item active">Wishlist</li>
+        </ul>
+    </div>
+</div>
+<!-- Breadcrumb End -->
+
+<!-- Wishlist Start -->
+<div class="wishlist-page">
+    <div class="container-fluid">
+        <div class="wishlist-page-inner">
+            <div class="text-center p-5" th:if="${#lists.isEmpty(wishlistItems)}">
+                <i class="fa fa-heart fa-3x text-muted mb-3"></i>
+                <h3>Your wishlist is empty</h3>
+                <p class="text-muted">Save your favorite products here to buy them later.</p>
+                <a th:href="@{/products}" class="btn mt-2">Explore Products</a>
+            </div>
+
+            <div class="row" th:if="${!#lists.isEmpty(wishlistItems)}">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="thead-dark">
+                            <tr>
+                                <th>Product</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Add to Cart</th>
+                                <th>Remove</th>
+                            </tr>
+                            </thead>
+                            <tbody class="align-middle">
+                            <tr th:each="item : ${wishlistItems}">
+                                <td>
+                                    <div class="img">
+                                        <a th:href="@{/products/{slug}(slug=${item.product.slug})}">
+                                            <img th:src="${item.product.imageUrl}" th:alt="${item.product.name}">
+                                        </a>
+                                        <p>
+                                            <a th:href="@{/products/{slug}(slug=${item.product.slug})}"
+                                               th:text="${item.product.name}">Product Name</a>
+                                        </p>
+                                    </div>
+                                </td>
+                                <td th:text="'$' + ${#numbers.formatDecimal(item.product.price, 1, 2)}">$99.00</td>
+                                <td>
+                                    <span th:if="${item.product.stock > 0}" class="text-success">In Stock</span>
+                                    <span th:if="${item.product.stock <= 0}" class="text-danger">Out of Stock</span>
+                                </td>
+                                <td>
+                                    <form th:action="@{/wishlist/move-to-cart/{id}(id=${item.product.id})}" method="post">
+                                        <button type="submit" class="btn-cart" th:disabled="${item.product.stock <= 0}">Add to Cart</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <form th:action="@{/wishlist/remove/{id}(id=${item.product.id})}" method="post">
+                                        <button type="submit" title="Remove"><i class="fa fa-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Wishlist End -->
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Shopping Cart')}"></head>
+
+<body>
+<div th:replace="~{fragments/layout :: header('cart')}"></div>
+
+<!-- Breadcrumb Start -->
+<div class="breadcrumb-wrap">
+    <div class="container-fluid">
+        <ul class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/products}">Products</a></li>
+            <li class="breadcrumb-item active">Cart</li>
+        </ul>
+    </div>
+</div>
+<!-- Breadcrumb End -->
+
+<!-- Cart Start -->
+<div class="cart-page">
+    <div class="container-fluid">
+        <div class="text-center bg-white p-5" th:if="${cartSummary.empty}">
+            <i class="fa fa-shopping-cart fa-3x text-muted mb-3"></i>
+            <h3>Your shopping cart is empty</h3>
+            <p class="text-muted">Explore our catalog and add items to your cart.</p>
+            <a th:href="@{/products}" class="btn mt-2">Continue Shopping</a>
+        </div>
+
+        <div class="row" th:if="${!cartSummary.empty}">
+            <div class="col-lg-8">
+                <div class="cart-page-inner">
+                    <form id="cartUpdateForm" th:action="@{/cart/update}" method="post">
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead class="thead-dark">
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Total</th>
+                                    <th>Remove</th>
+                                </tr>
+                                </thead>
+                                <tbody class="align-middle">
+                                <tr th:each="item : ${cartSummary.items}">
+                                    <td>
+                                        <div class="img">
+                                            <a th:href="@{/products/{slug}(slug=${item.product.slug})}">
+                                                <img th:src="${item.product.imageUrl}" th:alt="${item.product.name}">
+                                            </a>
+                                            <p>
+                                                <a th:href="@{/products/{slug}(slug=${item.product.slug})}"
+                                                   th:text="${item.product.name}">Product Name</a>
+                                            </p>
+                                        </div>
+                                    </td>
+                                    <td th:text="'$' + ${#numbers.formatDecimal(item.product.price, 1, 2)}">$99.00</td>
+                                    <td>
+                                        <input type="hidden" name="itemIds" th:value="${item.id}">
+                                        <div class="qty">
+                                            <button type="button" class="btn-minus"><i class="fa fa-minus"></i></button>
+                                            <input type="text" name="quantities" th:value="${item.quantity}">
+                                            <button type="button" class="btn-plus"><i class="fa fa-plus"></i></button>
+                                        </div>
+                                    </td>
+                                    <td th:text="'$' + ${#numbers.formatDecimal(item.lineTotal, 1, 2)}">$99.00</td>
+                                    <td>
+                                        <button type="submit"
+                                                th:formaction="@{/cart/remove/{id}(id=${item.id})}"
+                                                formmethod="post"
+                                                title="Remove Item">
+                                            <i class="fa fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </form>
+                    <div class="d-flex justify-content-between mt-3">
+                        <a th:href="@{/products}" class="btn btn-outline-secondary">Continue Shopping</a>
+                        <form th:action="@{/cart/clear}" method="post" class="m-0">
+                            <button type="submit" class="btn btn-outline-danger">Clear Cart</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="cart-page-inner">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <form class="coupon" th:action="@{/cart/coupon}" method="post">
+                                <input type="text" name="code" placeholder="Coupon Code (SAVE10, WELCOME20, FREESHIP)"
+                                       th:value="${cartSummary.couponCode}">
+                                <button type="submit">Apply Code</button>
+                            </form>
+                            <form th:if="${cartSummary.couponCode != null}" th:action="@{/cart/coupon/remove}" method="post" class="mt-2">
+                                <small class="text-success">
+                                    Applied: <strong th:text="${cartSummary.couponCode}">CODE</strong>
+                                </small>
+                                <button type="submit" class="btn btn-link btn-sm text-danger p-0 ml-2">Remove</button>
+                            </form>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="cart-summary">
+                                <div class="cart-content">
+                                    <h1>Cart Summary</h1>
+                                    <p>Sub Total<span th:text="'$' + ${#numbers.formatDecimal(cartSummary.subtotal, 1, 2)}">$0.00</span></p>
+                                    <p th:if="${cartSummary.discountAmount.signum() > 0}" class="text-success">
+                                        Discount
+                                        <span th:text="'-$' + ${#numbers.formatDecimal(cartSummary.discountAmount, 1, 2)}">-$0.00</span>
+                                    </p>
+                                    <p>Shipping Cost
+                                        <span th:text="${cartSummary.shippingCost.signum() == 0} ? 'FREE' : '$' + ${#numbers.formatDecimal(cartSummary.shippingCost, 1, 2)}">$10.00</span>
+                                    </p>
+                                    <h2>Grand Total<span th:text="'$' + ${#numbers.formatDecimal(cartSummary.grandTotal, 1, 2)}">$0.00</span></h2>
+                                </div>
+                                <div class="cart-btn">
+                                    <button type="submit" form="cartUpdateForm">Update Cart</button>
+                                    <a th:href="@{/checkout}" class="btn" style="width: calc(50% - 15px); display: inline-block; text-align: center; background: #FF6F61; color: #fff; margin-top: 15px; padding: 10px 0;">Checkout</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Cart End -->
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

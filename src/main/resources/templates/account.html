@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Account')}"></head>
+
+<body>
+<div th:replace="~{fragments/layout :: header('account')}"></div>
+
+<div class="breadcrumb-wrap">
+    <div class="container-fluid">
+        <ul class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+            <li class="breadcrumb-item active">My Account</li>
+        </ul>
+    </div>
+</div>
+
+<div class="my-account">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="nav flex-column nav-pills" role="tablist" aria-orientation="vertical">
+                    <a class="nav-link active" id="dashboard-nav" data-toggle="pill" href="#dashboard-tab" role="tab">
+                        <i class="fa fa-tachometer-alt"></i>Dashboard
+                    </a>
+                    <a class="nav-link" id="orders-nav" data-toggle="pill" href="#orders-tab" role="tab">
+                        <i class="fa fa-shopping-bag"></i>Orders
+                    </a>
+                    <a class="nav-link" id="account-nav" data-toggle="pill" href="#account-tab" role="tab">
+                        <i class="fa fa-user"></i>Account Details
+                    </a>
+                    <a class="nav-link" th:href="@{/wishlist}">
+                        <i class="fa fa-heart"></i>Wishlist
+                    </a>
+                    <form th:action="@{/logout}" method="post" class="m-0">
+                        <button type="submit" class="nav-link w-100 text-left border-0 bg-white">
+                            <i class="fa fa-sign-out-alt"></i>Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-md-9">
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="dashboard-tab" role="tabpanel">
+                        <h4>Dashboard</h4>
+                        <p>
+                            Welcome back, <strong th:text="${user.fullName}">User</strong>!
+                            From your account dashboard you can view your recent orders, manage your shipping details, and update your profile.
+                        </p>
+                        <div class="row mt-4">
+                            <div class="col-md-4 mb-3">
+                                <div class="border p-3 text-center">
+                                    <h3 th:text="${#lists.size(orders)}">0</h3>
+                                    <p class="mb-0 text-muted">Total Orders</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="border p-3 text-center">
+                                    <h3 th:text="${cartCount}">0</h3>
+                                    <p class="mb-0 text-muted">Items in Cart</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="border p-3 text-center">
+                                    <h3 th:text="${wishlistCount}">0</h3>
+                                    <p class="mb-0 text-muted">Wishlist Items</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="orders-tab" role="tabpanel">
+                        <h4>Orders</h4>
+                        <p th:if="${#lists.isEmpty(orders)}" class="text-muted">You haven't placed any orders yet.</p>
+                        <div class="table-responsive" th:if="${!#lists.isEmpty(orders)}">
+                            <table class="table table-bordered">
+                                <thead class="thead-dark">
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Date</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="order : ${orders}">
+                                    <td th:text="${order.orderNumber}">EST-2026-1001</td>
+                                    <td th:text="${#temporals.format(order.createdAt, 'MMM dd, yyyy')}">Date</td>
+                                    <td th:text="${#lists.size(order.items)}">1</td>
+                                    <td th:text="'$' + ${#numbers.formatDecimal(order.grandTotal, 1, 2)}">$100.00</td>
+                                    <td><span class="badge badge-success" th:text="${order.status}">CONFIRMED</span></td>
+                                    <td><a th:href="@{/orders/{num}(num=${order.orderNumber})}" class="btn btn-sm">View</a></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="account-tab" role="tabpanel">
+                        <h4>Account Details</h4>
+                        <form th:action="@{/account/profile}" method="post">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label>First Name</label>
+                                    <input class="form-control" type="text" name="firstName" th:value="${user.firstName}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label>Last Name</label>
+                                    <input class="form-control" type="text" name="lastName" th:value="${user.lastName}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label>Email</label>
+                                    <input class="form-control" type="email" th:value="${user.email}" disabled>
+                                </div>
+                                <div class="col-md-6">
+                                    <label>Phone</label>
+                                    <input class="form-control" type="text" name="phone" th:value="${user.phone}">
+                                </div>
+                                <div class="col-md-12">
+                                    <label>Address</label>
+                                    <input class="form-control" type="text" name="address" th:value="${user.address}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label>Country</label>
+                                    <input class="form-control" type="text" name="country" th:value="${user.country}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label>City</label>
+                                    <input class="form-control" type="text" name="city" th:value="${user.city}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label>State</label>
+                                    <input class="form-control" type="text" name="state" th:value="${user.state}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label>ZIP Code</label>
+                                    <input class="form-control" type="text" name="zipCode" th:value="${user.zipCode}">
+                                </div>
+                                <div class="col-md-12 mt-2">
+                                    <button type="submit" class="btn">Update Account</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

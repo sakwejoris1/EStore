@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Products')}"></head>
+
+<body>
+<div th:replace="~{fragments/layout :: header('products')}"></div>
+
+<!-- Breadcrumb Start -->
+<div class="breadcrumb-wrap">
+    <div class="container-fluid">
+        <ul class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/products}">Products</a></li>
+            <li class="breadcrumb-item active" th:text="${category != null && !category.isBlank()} ? ${category} : 'Product List'">Product List</li>
+        </ul>
+    </div>
+</div>
+<!-- Breadcrumb End -->
+
+<!-- Product List Start -->
+<div class="product-view">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="product-view-top">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <form class="product-search" th:action="@{/products}" method="get">
+                                        <input type="hidden" name="category" th:if="${category != null}" th:value="${category}">
+                                        <input type="hidden" name="brand" th:if="${brand != null}" th:value="${brand}">
+                                        <input type="hidden" name="sort" th:value="${sort}">
+                                        <input type="text" name="q" placeholder="Search" th:value="${query}">
+                                        <button type="submit"><i class="fa fa-search"></i></button>
+                                    </form>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="product-short">
+                                        <div class="dropdown">
+                                            <div class="dropdown-toggle" data-toggle="dropdown">
+                                                <span th:switch="${sort}">
+                                                    <span th:case="'popular'">Sort: Popular</span>
+                                                    <span th:case="'sales'">Sort: Most Sold</span>
+                                                    <span th:case="'price_asc'">Price: Low to High</span>
+                                                    <span th:case="'price_desc'">Price: High to Low</span>
+                                                    <span th:case="*">Sort: Newest</span>
+                                                </span>
+                                            </div>
+                                            <div class="dropdown-menu dropdown-menu-right">
+                                                <a class="dropdown-item" th:href="@{/products(q=${query},category=${category},brand=${brand},tag=${tag},minPrice=${minPrice},maxPrice=${maxPrice},sort='newest')}">Newest</a>
+                                                <a class="dropdown-item" th:href="@{/products(q=${query},category=${category},brand=${brand},tag=${tag},minPrice=${minPrice},maxPrice=${maxPrice},sort='popular')}">Popular</a>
+                                                <a class="dropdown-item" th:href="@{/products(q=${query},category=${category},brand=${brand},tag=${tag},minPrice=${minPrice},maxPrice=${maxPrice},sort='sales')}">Most sale</a>
+                                                <a class="dropdown-item" th:href="@{/products(q=${query},category=${category},brand=${brand},tag=${tag},minPrice=${minPrice},maxPrice=${maxPrice},sort='price_asc')}">Price: Low to High</a>
+                                                <a class="dropdown-item" th:href="@{/products(q=${query},category=${category},brand=${brand},tag=${tag},minPrice=${minPrice},maxPrice=${maxPrice},sort='price_desc')}">Price: High to Low</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="product-price-range">
+                                        <div class="dropdown">
+                                            <div class="dropdown-toggle" data-toggle="dropdown">
+                                                <span th:if="${minPrice != null or maxPrice != null}"
+                                                      th:text="'$' + (${minPrice} ?: 0) + ' - $' + (${maxPrice} ?: '500+')">Price range</span>
+                                                <span th:if="${minPrice == null and maxPrice == null}">Product price range</span>
+                                            </div>
+                                            <div class="dropdown-menu dropdown-menu-right">
+                                                <a class="dropdown-item" th:href="@{/products(q=${query},category=${category},brand=${brand},tag=${tag},sort=${sort})}">All prices</a>
+                                                <a class="dropdown-item" th:href="@{/products(q=${query},category=${category},brand=${brand},tag=${tag},sort=${sort},minPrice=0,maxPrice=50)}">$0 to $50</a>
+                                                <a class="dropdown-item" th:href="@{/products(q=${query},category=${category},brand=${brand},tag=${tag},sort=${sort},minPrice=51,maxPrice=100)}">$51 to $100</a>
+                                                <a class="dropdown-item" th:href="@{/products(q=${query},category=${category},brand=${brand},tag=${tag},sort=${sort},minPrice=101,maxPrice=150)}">$101 to $150</a>
+                                                <a class="dropdown-item" th:href="@{/products(q=${query},category=${category},brand=${brand},tag=${tag},sort=${sort},minPrice=151,maxPrice=200)}">$151 to $200</a>
+                                                <a class="dropdown-item" th:href="@{/products(q=${query},category=${category},brand=${brand},tag=${tag},sort=${sort},minPrice=201,maxPrice=300)}">$201 to $300</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 mb-3" th:if="${query != null or category != null or brand != null or tag != null or minPrice != null or maxPrice != null}">
+                        <span class="text-muted mr-2">Showing <strong th:text="${productPage.totalElements}">0</strong> result(s).</span>
+                        <a th:href="@{/products}" class="badge badge-secondary p-2">Clear Filters &times;</a>
+                    </div>
+
+                    <div class="col-12 text-center py-5" th:if="${#lists.isEmpty(products)}">
+                        <h4>No products matched your filters.</h4>
+                        <a th:href="@{/products}" class="btn mt-3">Browse All Products</a>
+                    </div>
+
+                    <div class="col-md-4" th:each="product : ${products}">
+                        <div th:replace="~{fragments/layout :: productCard(${product}, '/products')}"></div>
+                    </div>
+                </div>
+
+                <!-- Pagination Start -->
+                <div class="col-md-12" th:if="${productPage.totalPages > 1}">
+                    <nav aria-label="Product pagination">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item" th:classappend="${productPage.first} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{/products(q=${query},category=${category},brand=${brand},tag=${tag},minPrice=${minPrice},maxPrice=${maxPrice},sort=${sort},page=${productPage.number - 1})}">Previous</a>
+                            </li>
+                            <li class="page-item"
+                                th:each="i : ${#numbers.sequence(0, productPage.totalPages - 1)}"
+                                th:classappend="${i == productPage.number} ? 'active'">
+                                <a class="page-link"
+                                   th:text="${i + 1}"
+                                   th:href="@{/products(q=${query},category=${category},brand=${brand},tag=${tag},minPrice=${minPrice},maxPrice=${maxPrice},sort=${sort},page=${i})}">1</a>
+                            </li>
+                            <li class="page-item" th:classappend="${productPage.last} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{/products(q=${query},category=${category},brand=${brand},tag=${tag},minPrice=${minPrice},maxPrice=${maxPrice},sort=${sort},page=${productPage.number + 1})}">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+                <!-- Pagination End -->
+            </div>
+
+            <!-- Side Bar Start -->
+            <div class="col-lg-4 sidebar">
+                <div class="sidebar-widget category">
+                    <h2 class="title">Category</h2>
+                    <nav class="navbar bg-light">
+                        <ul class="navbar-nav">
+                            <li class="nav-item" th:each="cc : ${categoriesWithCounts}">
+                                <a class="nav-link" th:href="@{/products(category=${cc.category.slug})}">
+                                    <i class="fa" th:classappend="${cc.category.iconClass}"></i>
+                                    <span th:text="${cc.category.name}">Category</span>
+                                    <span class="float-right text-muted" th:text="'(' + ${cc.count} + ')'">(0)</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+
+                <div class="sidebar-widget widget-slider">
+                    <div class="sidebar-slider normal-slider">
+                        <div th:each="sp : ${sidebarProducts}">
+                            <div th:replace="~{fragments/layout :: productCard(${sp}, '/products')}"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-widget brands">
+                    <h2 class="title">Our Brands</h2>
+                    <ul>
+                        <li th:each="bc : ${brandsWithCounts}">
+                            <a th:href="@{/products(brand=${bc.brand.slug})}" th:text="${bc.brand.name}">Brand</a>
+                            <span th:text="'(' + ${bc.count} + ')'">(0)</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-widget tag">
+                    <h2 class="title">Tags Cloud</h2>
+                    <a th:each="t : ${tags}" th:href="@{/products(tag=${t})}" th:text="${t}">tag</a>
+                </div>
+            </div>
+            <!-- Side Bar End -->
+        </div>
+    </div>
+</div>
+<!-- Product List End -->
+
+<div th:replace="~{fragments/layout :: brands(${brands})}"></div>
+<div th:replace="~{fragments/layout :: footer}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
